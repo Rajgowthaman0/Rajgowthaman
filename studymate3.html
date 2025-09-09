@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMate - AI-Powered PDF Q&A System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <header class="bg-blue-600 text-white py-6">
+        <div class="container mx-auto px-4">
+            <h1 class="text-3xl font-bold">StudyMate</h1>
+            <p class="text-lg">AI-Powered PDF-Based Q&A System for Students</p>
+        </div>
+    </header>
+
+    <section id="auth" class="container mx-auto px-4 py-8">
+        <div class="bg-white p-6 rounded-lg shadow-md max-w-md mx-auto">
+            <h2 class="text-2xl font-semibold mb-4">Authentication</h2>
+            <div id="login-form">
+                <input id="email" type="email" placeholder="Email" class="w-full p-2 border rounded mb-4" required>
+                <input id="password" type="password" placeholder="Password" class="w-full p-2 border rounded mb-4" required>
+                <button id="login-btn" class="w-full bg-blue-500 text-white p-2 rounded mb-4">Login</button>
+                <button id="show-signup" class="text-blue-500">Sign Up</button>
+            </div>
+            <div id="signup-form" class="hidden">
+                <input id="signup-email" type="email" placeholder="Email" class="w-full p-2 border rounded mb-4" required>
+                <input id="signup-password" type="password" placeholder="Password" class="w-full p-2 border rounded mb-4" required>
+                <button id="signup-btn" class="w-full bg-green-500 text-white p-2 rounded mb-4">Sign Up</button>
+                <button id="show-login" class="text-blue-500">Already have an account? Login</button>
+            </div>
+        </div>
+    </section>
+
+    <main id="main-content" class="hidden">
+        <section id="upload-section" class="container mx-auto px-4 py-8">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">Phase 1: PDF Upload & Extraction</h2>
+                <input id="pdf-file" type="file" accept=".pdf" class="mb-4">
+                <button id="upload-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Upload & Extract</button>
+                <div id="extracted-text" class="mt-4 p-4 bg-gray-50 rounded hidden"></div>
+            </div>
+        </section>
+
+        <section id="qa-section" class="container mx-auto px-4 py-8 hidden">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">Phase 2: Q&A System</h2>
+                <input id="question-input" type="text" placeholder="Ask a question about the PDF" class="w-full p-2 border rounded mb-4">
+                <button id="ask-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Ask</button>
+                <div id="answer-output" class="mt-4 p-4 bg-gray-50 rounded hidden"></div>
+            </div>
+        </section>
+
+        <section id="features-section" class="container mx-auto px-4 py-8 hidden">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">Phase 3: Advanced Features</h2>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div>
+                        <button id="summary-btn" class="w-full bg-green-500 text-white px-4 py-2 rounded mb-4">Generate Summary</button>
+                        <div id="summary-output" class="p-4 bg-gray-50 rounded hidden"></div>
+                    </div>
+                    <div>
+                        <button id="flashcard-btn" class="w-full bg-purple-500 text-white px-4 py-2 rounded mb-4">Create Flashcards</button>
+                        <div id="flashcard-output" class="p-4 bg-gray-50 rounded hidden"></div>
+                    </div>
+                    <div>
+                        <button id="quiz-btn" class="w-full bg-orange-500 text-white px-4 py-2 rounded mb-4">Generate Quiz</button>
+                        <div id="quiz-output" class="p-4 bg-gray-50 rounded hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="multi-doc-section" class="container mx-auto px-4 py-8 hidden">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">Multi-Document Q&A</h2>
+                <p>Upload multiple PDFs above to enable multi-document Q&A. Questions will draw from all uploaded files.</p>
+                <input id="multi-question" type="text" placeholder="Ask across multiple documents" class="w-full p-2 border rounded mb-4">
+                <button id="multi-ask-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Ask</button>
+                <div id="multi-answer" class="mt-4 p-4 bg-gray-50 rounded hidden"></div>
+            </div>
+        </section>
+
+        <section id="integration-section" class="container mx-auto px-4 py-8">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">Phase 4: Integration & Scaling</h2>
+                <p>This demo is optimized for web use and responsive design. For full deployment, integrate with a backend server for AI processing, authentication, and database storage. Mobile app can be developed using frameworks like React Native for the same features.</p>
+                <div class="p-4 bg-blue-50 rounded">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/04243983-1fa2-4cef-ad28-53b5232d698d.png" alt="Mobile-friendly dashboard view of StudyMate showing PDF uploads and Q&A interface on a smartphone screen with clean layout and intuitive buttons in a modern, responsive design" class="w-full rounded" />
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000';
+
+        // Authentication Simulation
+        let isAuthenticated = false;
+
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            if (email && pass) {
+                isAuthenticated = true;
+                document.getElementById('auth').classList.add('hidden');
+                document.getElementById('main-content').classList.remove('hidden');
+            } else {
+                alert('Please enter valid credentials.');
+            }
+        });
+
+        document.getElementById('signup-btn').addEventListener('click', () => {
+            const email = document.getElementById('signup-email').value;
+            const pass = document.getElementById('signup-password').value;
+            if (email && pass) {
+                isAuthenticated = true;
+                document.getElementById('auth').classList.add('hidden');
+                document.getElementById('main-content').classList.remove('hidden');
+            } else {
+                alert('Please enter valid details.');
+            }
+        });
+
+        document.getElementById('show-signup').addEventListener('click', () => {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('signup-form').classList.remove('hidden');
+        });
+
+        document.getElementById('show-login').addEventListener('click', () => {
+            document.getElementById('signup-form').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+        });
+
+        // PDF Upload & Extraction (Client-side)
+        document.getElementById('upload-btn').addEventListener('click', async () => {
+            const fileInput = document.getElementById('pdf-file');
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('Please select a PDF file.');
+                return;
+            }
+
+            const pdfjsLib = window['pdfjs-dist/build/pdf'];
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js';
+
+            try {
+                const pdf = await pdfjsLib.getDocument(URL.createObjectURL(file)).promise;
+                let extractedText = '';
+
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    extractedText += pageText + ' ';
+                }
+
+                // Send extracted text to the backend API
+                const uploadResponse = await fetch(`${API_BASE_URL}/api/upload`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: extractedText }),
+                });
+                const result = await uploadResponse.json();
+                
+                if (result.status === 'success') {
+                    document.getElementById('qa-section').classList.remove('hidden');
+                    document.getElementById('features-section').classList.remove('hidden');
+                    document.getElementById('multi-doc-section').classList.remove('hidden');
+                    alert("PDF content has been uploaded to the backend. You can now ask questions!");
+                }
+            } catch (error) {
+                alert("Failed to process the PDF or connect to the server. Check the browser console for details.");
+                console.error("Error during PDF processing or server communication:", error);
+            }
+        });
+
+        // Q&A System - Now calling the real backend API
+        document.getElementById('ask-btn').addEventListener('click', async () => {
+            const question = document.getElementById('question-input').value;
+            if (!question) {
+                alert('Please enter a question.');
+                return;
+            }
+
+            const answerOutput = document.getElementById('answer-output');
+            answerOutput.innerHTML = 'Loading...';
+            answerOutput.classList.remove('hidden');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/ask`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ question: question }),
+                });
+                const data = await response.json();
+                answerOutput.innerHTML = data.answer;
+            } catch (error) {
+                answerOutput.innerHTML = `An error occurred while fetching the answer. Please try again.`;
+                console.error("Error during Q&A API call:", error);
+            }
+        });
+
+        // Advanced Features - Mocked for the sake of the demo, but ready for backend integration
+        document.getElementById('summary-btn').addEventListener('click', () => {
+            const mockSummary = 'This is a short summary of the document. To make this work, you would create a new backend endpoint (e.g., `/api/summary`) that prompts the AI to summarize the stored text.';
+            document.getElementById('summary-output').innerHTML = mockSummary;
+            document.getElementById('summary-output').classList.remove('hidden');
+        });
+
+        document.getElementById('flashcard-btn').addEventListener('click', () => {
+            const mockFlashcards = '<ul><li>Q: What is Studymate? - A: An AI-powered PDF Q&A system.</li><li>Q: How to upload PDF? - A: Use the upload button.</li></ul><p>Similarly, this feature would require a dedicated backend endpoint (`/api/flashcards`) to prompt the AI to create flashcards from the text.</p>';
+            document.getElementById('flashcard-output').innerHTML = mockFlashcards;
+            document.getElementById('flashcard-output').classList.remove('hidden');
+        });
+
+        document.getElementById('quiz-btn').addEventListener('click', () => {
+            const mockQuiz = '<p>Quiz: 1. What does StudyMate do? A) Upload PDFs B) Answer questions</p><p>This feature requires a backend endpoint (`/api/quiz`) that prompts the AI to generate a quiz with multiple-choice questions from the document text.</p>';
+            document.getElementById('quiz-output').innerHTML = mockQuiz;
+            document.getElementById('quiz-output').classList.remove('hidden');
+        });
+
+        document.getElementById('multi-ask-btn').addEventListener('click', () => {
+            const mockAnswer = 'Multi-doc answer: This feature requires more advanced backend logic, such as using a vector database to perform a semantic search across multiple documents before sending the relevant chunks to the AI model.';
+            document.getElementById('multi-answer').innerHTML = mockAnswer;
+            document.getElementById('multi-answer').classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
